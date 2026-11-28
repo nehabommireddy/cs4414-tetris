@@ -9,3 +9,8 @@ pub mod output;
 pub mod randomizer;
 pub mod resources;
 pub mod tetromino;
+
+pub mod protocol;
+pub mod client;
+pub mod leaderboard;
+pub mod server_threads;
