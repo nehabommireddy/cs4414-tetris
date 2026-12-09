@@ -39,16 +39,12 @@ pub struct Leaderboard {
 
 impl Leaderboard {
     pub fn register(&mut self, username: &str) -> bool {
-        if !valid_username(username)
-            || self.players.contains_key(username)
-        {
+        if !valid_username(username) || self.players.contains_key(username) {
             return false;
         }
 
-        self.players.insert(
-            username.to_string(),
-            PlayerStats::default(),
-        );
+        self.players
+            .insert(username.to_string(), PlayerStats::default());
 
         true
     }
@@ -61,12 +57,7 @@ impl Leaderboard {
         self.players.get(username).map(|player| player.elo)
     }
 
-    pub fn update(
-        &mut self,
-        player0: &str,
-        player1: &str,
-        result: MatchResult,
-    ) {
+    pub fn update(&mut self, player0: &str, player1: &str, result: MatchResult) {
         if player0 == player1 {
             return;
         }
@@ -79,8 +70,7 @@ impl Leaderboard {
             return;
         };
 
-        let expected0 =
-            1.0 / (1.0 + 10.0_f64.powf((elo1 - elo0) / 400.0));
+        let expected0 = 1.0 / (1.0 + 10.0_f64.powf((elo1 - elo0) / 400.0));
 
         let expected1 = 1.0 - expected0;
 
@@ -114,11 +104,7 @@ impl Leaderboard {
     pub fn lines(&self) -> Vec<String> {
         let mut players: Vec<_> = self.players.iter().collect();
 
-        players.sort_by(|a, b| {
-            b.1.elo
-                .total_cmp(&a.1.elo)
-                .then_with(|| a.0.cmp(b.0))
-        });
+        players.sort_by(|a, b| b.1.elo.total_cmp(&a.1.elo).then_with(|| a.0.cmp(b.0)));
 
         players
             .iter()
@@ -139,22 +125,16 @@ impl Leaderboard {
 
     pub fn load(path: &Path) -> io::Result<Self> {
         match fs::read_to_string(path) {
-            Ok(contents) => {
-                serde_json::from_str(&contents)
-                    .map_err(io::Error::other)
-            }
+            Ok(contents) => serde_json::from_str(&contents).map_err(io::Error::other),
 
-            Err(e) if e.kind() == io::ErrorKind::NotFound => {
-                Ok(Self::default())
-            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Self::default()),
 
             Err(e) => Err(e),
         }
     }
 
     pub fn save(&self, path: &Path) -> io::Result<()> {
-        let contents = serde_json::to_string(self)
-            .map_err(io::Error::other)?;
+        let contents = serde_json::to_string(self).map_err(io::Error::other)?;
 
         let temp_path = path.with_extension("tmp");
 
