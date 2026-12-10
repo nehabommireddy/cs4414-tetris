@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use p5_tetris::game_session;
 #[cfg(unix)]
 use p5_tetris::leaderboard::MatchResult;
+use p5_tetris::server_async;
 use p5_tetris::server_processes;
 use p5_tetris::server_threads::{self, ServerConfig};
 
@@ -41,6 +42,10 @@ struct Cli {
     #[arg(long, default_value = "leaderboard.json")]
     leaderboard_path: PathBuf,
 
+    /// Append one CSV line per finished game (queue times, Elo gap, result).
+    #[arg(long)]
+    match_stats: Option<PathBuf>,
+
     #[arg(long, hide = true)]
     internal_game_child: bool,
 
@@ -73,6 +78,7 @@ fn main() -> io::Result<()> {
         max_game_ticks: args.max_game_ticks,
         tick_stats: args.tick_stats,
         leaderboard_path: args.leaderboard_path,
+        match_stats: args.match_stats,
     };
 
     match args.mode {
@@ -80,7 +86,7 @@ fn main() -> io::Result<()> {
 
         Mode::MultiProcess => server_processes::run(config),
 
-        Mode::Async => Err(io::Error::other("Async server not implemented")),
+        Mode::Async => server_async::run(config),
     }
 }
 
@@ -96,6 +102,7 @@ fn run_game_child(args: Cli) -> io::Result<()> {
         max_game_ticks: args.max_game_ticks,
         tick_stats: args.tick_stats,
         leaderboard_path: args.leaderboard_path,
+        match_stats: args.match_stats,
     };
 
     #[cfg(unix)]

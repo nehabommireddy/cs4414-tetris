@@ -5,7 +5,7 @@ use std::error::Error;
 use std::fs;
 use std::path::Path;
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 pub struct Config {
     pub width: usize,
     pub height: usize,
@@ -29,7 +29,7 @@ pub struct TetrominoData {
 
 pub type WallKickTable = HashMap<String, HashMap<String, Vec<[i32; 2]>>>;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Resources {
     pub config: Config,
     pub tetrominoes: HashMap<String, TetrominoData>,

@@ -19,6 +19,8 @@ pub struct ServerConfig {
     pub max_game_ticks: usize,
     pub tick_stats: Option<PathBuf>,
     pub leaderboard_path: PathBuf,
+    /// CSV match log (queue times, Elo gap); currently written by the async server.
+    pub match_stats: Option<PathBuf>,
 }
 
 pub struct WaitingPlayer {
