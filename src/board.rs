@@ -44,6 +44,13 @@ impl Board {
             if col < 0 || col as usize >= self.width || row < 0 {
                 return false;
             }
+            // The playfield is 22 rows tall (height + 2, matching the
+            // rendered output). Cells above it are out of bounds, just like
+            // the walls and floor, so a wall kick can't push a piece up and
+            // off the top of the board.
+            if row as usize >= self.height + 2 {
+                return false;
+            }
 
             row as usize >= self.cells.len() || !self.cells[row as usize][col as usize]
         })
