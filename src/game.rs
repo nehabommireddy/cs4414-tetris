@@ -27,6 +27,10 @@ pub struct Game<'a> {
     /// Frames since the current piece was last moved down a row by gravity.
     frames_since_drop: u64,
     topped_out: bool,
+    /// The current piece topped out while locking (lock out). It is part of
+    /// the final board, so it is still drawn. A piece that couldn't spawn
+    /// (block out) or a top out caused by garbage is not drawn.
+    locked_out: bool,
     lines_cleared: usize,
     /// Lines cleared during the most recent lock. Reset at the start of each step.
     last_lines_cleared: usize,
@@ -49,6 +53,7 @@ impl<'a> Game<'a> {
             current,
             frames_since_drop: 0,
             topped_out: false,
+            locked_out: false,
             lines_cleared: 0,
             last_lines_cleared: 0,
             last_locked: false,
@@ -76,13 +81,22 @@ impl<'a> Game<'a> {
         self.last_locked = true;
         if self.board.is_top_out(&self.current) {
             self.topped_out = true;
+            self.locked_out = true;
             return Ok(());
         }
         self.board.lock_piece(&self.current)?;
         let cleared = self.board.clear_lines();
         self.last_lines_cleared = cleared;
         self.lines_cleared += cleared;
-        self.spawn()
+        self.spawn()?;
+        // Block out: if the new piece overlaps filled cells where it spawns,
+        // the player has topped out. Without this check, play continued with
+        // an overlapping piece that later failed to lock
+        // ("Cannot lock colliding tetromino").
+        if !self.board.placeable(&self.current) {
+            self.topped_out = true;
+        }
+        Ok(())
     }
 
     /// Advances the game by one frame using the given input.
@@ -189,12 +203,13 @@ impl<'a> Game<'a> {
     }
 
     /// The board as rows of filled/empty cells (top row first), with the falling piece drawn in.
-    /// After a top out, the piece that topped out is not drawn and no new piece is spawned.
+    /// After a top out no new piece is drawn. The exception is a lock out:
+    /// that piece locked in place, so it is drawn as part of the board.
     pub fn render(&self) -> Vec<Vec<bool>> {
-        let piece = if self.topped_out {
-            None
-        } else {
+        let piece = if !self.topped_out || self.locked_out {
             Some(&self.current)
+        } else {
+            None
         };
         self.board.render(piece, RENDER_ROWS)
     }

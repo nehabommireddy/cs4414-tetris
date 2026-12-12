@@ -28,22 +28,15 @@ pub fn action_to_char(action: TetrisAction) -> char {
 }
 
 pub fn valid_username(username: &str) -> bool {
-    !username.is_empty()
-        && username.len() <= 32
-        && username.bytes().all(|b| b.is_ascii_graphic())
+    !username.is_empty() && username.len() <= 32 && username.bytes().all(|b| b.is_ascii_graphic())
 }
 
-pub fn send_line(
-    writer: &mut impl Write,
-    message: &str,
-) -> io::Result<()> {
+pub fn send_line(writer: &mut impl Write, message: &str) -> io::Result<()> {
     writeln!(writer, "{message}")?;
     writer.flush()
 }
 
-pub fn read_line(
-    reader: &mut impl BufRead,
-) -> io::Result<String> {
+pub fn read_line(reader: &mut impl BufRead) -> io::Result<String> {
     let mut line = String::new();
 
     if reader.read_line(&mut line)? == 0 {

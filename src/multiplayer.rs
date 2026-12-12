@@ -108,6 +108,16 @@ impl<'a> Multiplayer<'a> {
             self.apply_due_garbage_p2()?;
         }
 
+        // Spec step 7: every tick (not only when garbage arrives), a player
+        // with any filled cell at row index >= height tops out. This also
+        // catches a piece that locked into row 20 this tick.
+        if !self.p1.topped_out() && self.p1.board().stack_tops_out() {
+            self.p1.force_top_out();
+        }
+        if !self.p2.topped_out() && self.p2.board().stack_tops_out() {
+            self.p2.force_top_out();
+        }
+
         // Timers tick down after everything else on this frame.
         decrement_timers(&mut self.p1_queue);
         decrement_timers(&mut self.p2_queue);
